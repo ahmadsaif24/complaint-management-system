@@ -1,0 +1,13 @@
+[build]
+  command = "npm ci --prefix frontend && npm run build --prefix frontend"
+  publish = "frontend/build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  REACT_APP_DEMO = "true"
+  GENERATE_SOURCEMAP = "false"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
