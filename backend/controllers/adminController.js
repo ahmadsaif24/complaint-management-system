@@ -45,8 +45,10 @@ const listStaff = async (req, res) => {
 
 const deleteUser = async (req, res) => {
   try {
-    const admin = new AdminEntity(req.user.name, req.user.email, req.user.permissions);
-    await admin.deleteUser(req.params.userId);
+    if (String(req.user._id || req.user.id) === req.params.userId) {
+      return res.status(400).json({ message: 'You cannot delete your own administrator account' });
+    }
+    await AdminEntity.deleteUser(req.params.userId, req.user);
 
     res.status(200).json({ message: 'User deleted successfully' });
   } catch (error) {
