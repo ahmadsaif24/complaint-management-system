@@ -1,11 +1,12 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 
+const storage = process.env.REACT_APP_DEMO === 'true' ? sessionStorage : localStorage;
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
 
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user');
+    const saved = storage.getItem('user');
     return saved ? JSON.parse(saved) : null;
   });
   const [authReady, setAuthReady] = useState(false);
@@ -17,12 +18,12 @@ export const AuthProvider = ({ children }) => {
 
   const login = (userData) => {
     setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
+    storage.setItem('user', JSON.stringify(userData));
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('user');
+    storage.removeItem('user');
   };
 
   return (
