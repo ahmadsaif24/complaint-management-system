@@ -1,6 +1,4 @@
-# Complaint Management System (CMS)
-
-**Live:** [http://54.79.147.114/](http://54.79.147.114/)
+**Live:** [http://13.211.162.126/](http://13.211.162.126/)
 
 A **MERN-based** CMS where customers can register complaints and track them, and admins can manage categories and view all complaints. Authentication is **JWT-based**; UI is **React + Tailwind**; server is **Node/Express** with **MongoDB**.
 
@@ -61,16 +59,13 @@ MONGO_URI=<your mongodb connection string>
 JWT_SECRET=<your jwt secret>
 PORT=5000
 ```
-
-If your frontend needs a custom API base URL, set it in your axios instance or use an env like `VITE_API_BASE_URL` / `REACT_APP_API_BASE_URL` and reference it in axios config.
-
 ---
 
 ## Project Setup (Local)
 
 1) **Clone & install**
 ```bash
-git clone <your-repo-url>
+git clone <https://github.com/TiuDepZai/complaint-management-system.git>
 cd complaint-management-system
 ```
 

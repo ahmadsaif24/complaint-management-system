@@ -1,22 +1,42 @@
-const User = require('./User');
+const UserModel = require('../models/User');
 
-class Admin extends User {
-  constructor(name, email, permissions) {
-    super(name, email); // Call parent constructor
-    this.permissions = permissions;
+class AdminEntity {
+  static async deleteUser(userId, actingAdmin) {
+    const user = await UserModel.findById(userId);
+    if (!user) {
+      throw new Error(`User with ID ${userId} not found`);
+    }
+
+    await user.deleteOne();
   }
 
-  async deleteUser(userId) {
-        const user = await UserModel.findById(userId);
-        if (!user) {
-            throw new Error(`User with ID ${userId} not found`);
-        }
+  static async addStaff({ name, email, password }, actingAdmin) {
+    const existingUser = await UserModel.findOne({ email });
+    if (existingUser) {
+      throw new Error(`User with email ${email} already exists`);
+    }
 
-        // Optional: log admin action
-        console.log(`Admin ${this.name} deleted user: ${user.name}`);
+    const staff = new UserModel({
+      name,
+      email,
+      password,
+      role: 'staff',
+    });
 
-        // Delete from database
-        await user.remove();  }
+    await staff.save();
+
+    return staff;
+  }
+
+  static async listUsers() {
+    const users = await UserModel.find().select('-password').lean();
+    return users;
+  }
+
+  static async listStaff() {
+    const staff = await UserModel.find({ role: 'staff' }).select('-password').lean();
+    return staff;
+  }
 }
 
-module.exports = Admin;
+module.exports = AdminEntity;

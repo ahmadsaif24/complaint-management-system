@@ -12,10 +12,20 @@ const User = require('./models/User');
 const app = express();
 
 app.use(cors());
+
 app.use(express.json());
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/categories', categoryRoutes);
 app.use('/api/complaints', complaintRoutes);
+app.use('/api/admin', adminRoutes);
+
+app.get('/ping', (req, res) => {
+  res.send('pong');
+});
+
+require('./observers/NotificationObservers');
+require('./observers/LoggingObserver');
+
 //app.use('/api/tasks', require('./routes/taskRoutes'));
 
 async function ensureFirstAdmin() {
