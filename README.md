@@ -1,10 +1,10 @@
 # Complaint Management System
 
-**Queensland University of Technology · IFN636 final project · Team project**
+**Queensland University of Technology · Team project**
 
 A customer submits a complaint and gets a reference number. An administrator assigns it to a staff member, who can then track the work through to resolution. The system records when each handover happens so the team can see who owns a complaint and how far it has progressed.
 
-## [Try the portfolio demo](https://ifn636-complaints.netlify.app/)
+## [Try the portfolio demo](https://complaint-management-system-demo.netlify.app/)
 
 Use fictional details only. The demo runs the React interface with a browser-only data adapter. It starts with three sample complaints. No account, MongoDB connection or email delivery is involved.
 
@@ -55,7 +55,7 @@ npm ci --prefix frontend
 Create `backend/.env` using the following keys. Replace both placeholders with separate, randomly generated values before starting the server. Use a fresh local database and keep this file out of Git.
 
 ```dotenv
-MONGO_URI=mongodb://127.0.0.1:27017/ifn636_local
+MONGO_URI=mongodb://127.0.0.1:27017/complaints_local
 JWT_SECRET=<your-random-signing-key>
 PORT=5001
 adminEmail=admin@example.test
@@ -86,7 +86,7 @@ npm run build --prefix frontend
 
 The [demo tests](frontend/src/App.test.js) check assignment, status transitions, reset and category visibility. The [controller tests](backend/test/example_test.js) use Mocha, Chai and Sinon to check category operations, complaint access, assignment rules and error responses. They stub data access, so they do not require MongoDB or verify the full browser workflow.
 
-For a manual check, create an active category and staff account as the administrator. Register a customer, submit a complaint, then assign it as the administrator. Sign in as the assigned staff member and verify the status changes. The [Postman collection](IFN636.postman_collection.json) provides additional API examples.
+For a manual check, create an active category and staff account as the administrator. Register a customer, submit a complaint, then assign it as the administrator. Sign in as the assigned staff member and verify the status changes. The Postman collection in the repository root provides additional API examples.
 
 ## API quick reference
 
@@ -116,10 +116,10 @@ On an Ubuntu EC2 instance, install Git, Node.js 22, npm and Nginx. Use a non-roo
 ```bash
 npm test --prefix backend
 REACT_APP_API_URL=https://complaints.example.org npm run build --prefix frontend
-sudo mkdir -p /var/www/ifn636
-sudo cp -R frontend/build/. /var/www/ifn636/
+sudo mkdir -p /var/www/complaints
+sudo cp -R frontend/build/. /var/www/complaints/
 cd backend
-pm2 start server.js --name ifn636-api
+pm2 start server.js --name complaints-api
 pm2 save
 pm2 startup
 ```
@@ -127,12 +127,12 @@ pm2 startup
 3. Run the startup command PM2 prints for the deployment account. In the Nginx server block for your domain, configure these paths and enable TLS with a certificate for that domain.
 
 ```nginx
-root /var/www/ifn636;
+root /var/www/complaints;
 location / { try_files $uri $uri/ /index.html; }
 location /api/ { proxy_pass http://127.0.0.1:5001; }
 location = /ping { proxy_pass http://127.0.0.1:5001; }
 ```
 
-4. Run `sudo nginx -t && sudo systemctl reload nginx`. Check `curl http://127.0.0.1:5001/ping`, then check the public HTTPS health endpoint. Use `pm2 logs ifn636-api` for diagnostics and `pm2 restart ifn636-api --update-env` after backend changes.
+4. Run `sudo nginx -t && sudo systemctl reload nginx`. Check `curl http://127.0.0.1:5001/ping`, then check the public HTTPS health endpoint. Use `pm2 logs complaints-api` for diagnostics and `pm2 restart complaints-api --update-env` after backend changes.
 
 The manual setup serves the copied build through Nginx. Repeat the build and copy steps after frontend changes. The original workflow does not copy files into this example Nginx directory.
