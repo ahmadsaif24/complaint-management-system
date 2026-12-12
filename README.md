@@ -1,4 +1,4 @@
-# Complaint Management System
+# Complaint Hub - A Complaint Management System
 
 **Queensland University of Technology · Team project**
 
