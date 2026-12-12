@@ -2,11 +2,24 @@
 
 **Queensland University of Technology · Team project**
 
-A customer submits a complaint and gets a reference number. An administrator assigns it to a staff member, who can then track the work through to resolution. The system records when each handover happens so the team can see who owns a complaint and how far it has progressed.
+[Launch Complaint Hub](https://complaint-management-system-demo.netlify.app/) · [Explore the React interface](frontend/src/) · [Explore the Express API](backend/) · [Run locally](#run-locally)
+
+Complaint Hub brings customer reports, staff assignments and resolution updates into one place. Our team built the application with React, Express, Node.js and MongoDB.
+
+## The business problem
+
+When complaints move between teams, customers can lose track of progress and staff can lose sight of who is responsible. Complaint Hub gives each case a reference number and a timeline that follows it through every handover.
 
 ## [Try the portfolio demo](https://complaint-management-system-demo.netlify.app/)
 
-Use fictional details only. The demo runs the React interface with a browser-only data adapter. It starts with three sample complaints. No account, MongoDB connection or email delivery is involved.
+Create a complaint, edit its details and switch roles to follow it through to resolution.
+
+![Create a complaint and update its description](https://raw.githubusercontent.com/ahmadsaif24/ahmadsaif24.github.io/main/previews/complaint-hub.gif)
+
+> [!NOTE]
+> The data shown is provided for demo purposes only and does not come from a production database.
+
+The demo runs the React interface with a browser-only data adapter. It starts with three sample complaints. No account, MongoDB connection or email delivery is involved.
 
 1. As **Customer**, register a complaint and note its reference.
 2. Choose **Admin**, find the complaint and assign it to Jordan Reed.
