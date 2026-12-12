@@ -1,191 +1,77 @@
-**Live:** [http://13.211.162.126/](http://13.211.162.126/)
+# Complaint Management System
 
-A **MERN-based** CMS where customers can register complaints and track them, and admins can manage categories and view all complaints. Authentication is **JWT-based**; UI is **React + Tailwind**; server is **Node/Express** with **MongoDB**.
+**Queensland University of Technology · IFN636 final project · Team project**
 
----
+A customer submits a complaint and gets a reference number. An administrator assigns it to a staff member, who can then track the work through to resolution. The system records when each handover happens so the team can see who owns a complaint and how far it has progressed.
 
-## Features
+## How a complaint moves through the system
 
-### Auth & Roles
-- **JWT authentication**, protected API routes
-- Roles: **admin**, **user**
+| Status | What happens |
+| --- | --- |
+| Pending | A customer submits a subject, description, category and priority. The system generates a reference such as `CMP-123456-AB12CD`. |
+| Assigned | An administrator selects a staff member. The complaint records the assignee and assignment date. |
+| In Progress | Staff begin working on the complaint. The system records the start date. |
+| Resolved | Staff mark the complaint as resolved and the system records the resolution date. |
 
-### Categories (admin)
-- Create / Read / Update / Delete
-- Case-insensitive unique names
-- Status: **Active** / **Inactive**
-- “Active categories” endpoint for complaint form dropdown
+Administrators also manage staff accounts and complaint categories. Inactive categories stay out of the submission form.
 
-### Complaints (users & admin)
-- Users can create, view, update (description/category), and delete their own complaints
-- Each complaint gets a unique reference (e.g., `CMP-123456-AB12CD`)
-- Admin can view all complaints (`/complaints?all=1`)
+## Team and contributions
 
-### Frontend UX
-- Logged-in users: “Register Complaint” and “View Complaints”
-- Admin: “Categories” link in navbar; “View All Complaints” on home
-- Client-side validation on forms
-- Modals for create/edit with success banners
+This repository brings together the original project and the team's work in [Tiu's fork](https://github.com/TiuDepZai/complaint-management-system) through [pull request #31](https://github.com/ahmadsaif24/complaint-management-system/pull/31).
 
-### Testing & CI
-- Unit tests with **Mocha + Chai + Sinon**
-- **GitHub Actions** CI on `main` that runs tests on a self-hosted runner
+**Muhammad Ahmad Saif** worked on complaint assignment and status tracking, the staff dashboard, complaint list rendering and automated tests. See the [contributor history](https://github.com/ahmadsaif24/complaint-management-system/graphs/contributors) for the team's individual contributions.
 
----
+## Architecture
 
-## Tech Stack
-- **Frontend:** React, React Router, TailwindCSS
-- **Backend:** Node.js, Express.js
-- **Database:** MongoDB (Atlas or self-hosted)
-- **Auth:** JWT (`Authorization: Bearer <token>`)
-- **Testing:** Mocha, Chai, Sinon
-- **CI:** GitHub Actions (self-hosted runner)
+- **Web client** — [React and Tailwind CSS](frontend/src) provide the dashboards and forms. Axios sends requests to the API.
+- **REST API** — [Express routes](backend/routes) handle authentication, categories, complaints and administration. Middleware checks JSON Web Tokens and role permissions.
+- **Data layer** — [Mongoose models](backend/models) link complaints to users and categories in MongoDB. The complaint model generates references and stores status timestamps.
+- **Business rules** — [Controllers](backend/controllers) and the [access proxy](backend/src/core/proxy) handle complaint operations. [Observers](backend/observers) handle logging and notifications.
 
----
+## Run locally
 
-## Prerequisites
-- **Node.js 18+** (CI currently uses **Node 22**)
-- **Yarn** (`npm i -g yarn`) or **npm**
-- **MongoDB** connection string
-- A **JWT secret**
+Use Node.js 22 with npm and a running MongoDB instance. From the repository root, install the dependencies for both applications.
 
----
-
-## Environment Variables
-Create `backend/.env`:
-
-```env
-MONGO_URI=<your mongodb connection string>
-JWT_SECRET=<your jwt secret>
-PORT=5000
-```
----
-
-## Project Setup (Local)
-
-1) **Clone & install**
-```bash
-git clone <https://github.com/TiuDepZai/complaint-management-system.git>
-cd complaint-management-system
+```sh
+npm ci --prefix backend
+npm ci --prefix frontend
 ```
 
-2) **Backend**
-```bash
-cd backend
-yarn install        # or: npm install
-# create backend/.env as shown above
-yarn start          # or: npm run start
-# server runs on http://localhost:5000
+Create `backend/.env` using the following keys. Replace both placeholders with separate, randomly generated values before starting the server. Use a fresh local database and keep this file out of Git.
+
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/ifn636_local
+JWT_SECRET=<your-random-signing-key>
+PORT=5001
+adminEmail=admin@example.test
+adminPassword=<your-local-admin-password>
 ```
 
-3) **Frontend**
-```bash
-cd ../frontend
-yarn install        # or: npm install
-yarn start          # or: npm run start
-# app runs on http://localhost:3000
+On startup the server creates an administrator if the configured email is absent. Changing the password in this file does not reset an existing account. For email notifications, configure `EMAIL_USER` and `EMAIL_PASS` separately.
+
+Start the API and client in separate terminals from the repository root.
+
+```sh
+npm start --prefix backend
 ```
 
-> Ensure your frontend axios base URL points to your backend (e.g., `http://localhost:5000` during local dev).
-
----
-
-## Running Tests (Backend)
-
-```bash
-cd backend
-yarn test     # or: npm test
+```sh
+npm start --prefix frontend
 ```
 
-**Tests cover:**
+Open [the client](http://localhost:3000) and check that [the API health endpoint](http://localhost:5001/ping) returns `pong`. To use another API host, set `REACT_APP_API_URL` in `frontend/.env.local` before starting or building the client.
 
-- **Categories:** list, create, update, delete validations/flows
-- **Complaints:** create, list (mine/admin), update (ownership, field validation), delete (ownership/admin)
+## Testing and verification
 
----
-
-## API Quick Reference
-
-> **All protected endpoints require:** `Authorization: Bearer <JWT>`
-
-### Categories (admin)
-
-- `GET /api/categories` → list all (desc by `createdAt`)
-- `GET /api/categories/active` → list **Active** only (for dropdown)
-- `POST /api/categories` → create `{ name, description?, status? }`
-- `PUT /api/categories/:id` → update fields
-- `DELETE /api/categories/:id` → delete (**blocked** if in use by complaints)
-
-### Complaints
-
-- `POST /api/complaints` → create  
-  **Body:** `{ name, email, subject, description, category, priority }`
-
-- `GET /api/complaints` → list **my** complaints  
-  **Admin options:** `?all=1` to list all, or `?userId=<id>` to filter
-
-- `PUT /api/complaints/:id` → update `{ description?, category? }` (**owner or admin**)
-
-- `DELETE /api/complaints/:id` → delete (**owner or admin**)
-
----
-
-## CI (GitHub Actions + Self-hosted Runner)
-
-- **Workflow:** `.github/workflows/ci.yml`
-- **Triggers:** on push to `main`
-
-**Pipeline steps:**
-- Installs backend and frontend dependencies
-- Builds frontend
-- Runs backend tests
-
-**Expected repository secrets:**
-- `MONGO_URI`, `JWT_SECRET`, `PORT`  
-  *(Optionally populate `backend/.env` during the job if you use a PROD stage.)*
-
-> Ensure your self-hosted runner has Node/Yarn and any tools your pipeline requires.
-
----
-
-## Usage
-
-### Admin
-- Log in → Navbar shows **Categories**
-- Home shows **View All Complaints** (links to `/complaints?all=1`)
-- Manage categories; see all complaints
-
-### User
-- Home shows **Register Complaint** and **View Complaints**
-- Register creates a complaint with a **reference number**
-- View your complaints; edit description/category or delete
-
----
-
-## Roadmap
-
-- Complaint statuses & assignments
-- Search & filtering (category, priority, date)
-- Email notifications on submission & updates
-- Pagination for large lists
-- Admin dashboard metrics
-
----
-
-## Repository Structure
-
-```
-/frontend        # React app
-/backend         # Express API
-  /controllers   # categoryController, complaintController
-  /models        # Category.js, Complaint.js, User.js (expected)
-  /routes        # REST routes
-  /test          # example_test.js (categories + complaints tests)
-.github/workflows/ci.yml  # CI pipeline
+```sh
+npm test --prefix backend
+npm run build --prefix frontend
 ```
 
----
+The [controller tests](backend/test/example_test.js) use Mocha, Chai and Sinon to check category operations, complaint access, assignment rules and error responses. They stub data access, so they do not require MongoDB or verify the full browser workflow.
 
-## License
+For a manual check, create an active category and staff account as the administrator. Register a customer, submit a complaint, then assign it as the administrator. Sign in as the assigned staff member and verify the status changes. The [Postman collection](IFN636.postman_collection.json) provides additional API examples.
 
-MIT © Complaint Management System
+## Deployment
+
+The [GitHub Actions workflow](.github/workflows/ci.yml) targets a self-hosted runner on pushes to `main`. It controls PM2 processes on that host. Review the runner, environment secrets and process scope before using it on a shared machine.
