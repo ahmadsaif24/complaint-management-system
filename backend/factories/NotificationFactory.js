@@ -42,6 +42,7 @@ class EmailNotification extends Notification {
   }
 
   async send() {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return false;
     try {
       return await this.transporter.sendMail({
         from: this.from,
@@ -52,13 +53,7 @@ class EmailNotification extends Notification {
       });
     } catch (err) {
       console.error("Failed to send email via Gmail:", err.message);
-      console.log("Email (Console Fallback):", {
-        to: this.to,
-        subject: this.subject,
-        text: this.message,
-        html: this.html,
-      });
-      return true; 
+      return false;
     }
   }
 }
