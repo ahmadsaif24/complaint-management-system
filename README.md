@@ -17,8 +17,6 @@ Administrators also manage staff accounts and complaint categories. Inactive cat
 
 ## Team and contributions
 
-This repository brings together the original project and the team's work in [Tiu's fork](https://github.com/TiuDepZai/complaint-management-system) through [pull request #31](https://github.com/ahmadsaif24/complaint-management-system/pull/31).
-
 **Muhammad Ahmad Saif** worked on complaint assignment and status tracking, the staff dashboard, complaint list rendering and automated tests. See the [contributor history](https://github.com/ahmadsaif24/complaint-management-system/graphs/contributors) for the team's individual contributions.
 
 ## Architecture
