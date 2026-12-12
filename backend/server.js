@@ -31,8 +31,9 @@ require('./observers/LoggingObserver');
 
 async function ensureFirstAdmin() {
   try {
-    const adminEmail = process.env.adminEmail || 'admin@abc.com'; 
-    const adminPassword = process.env.adminPassword || 'admin123';       
+    const adminEmail = process.env.adminEmail;
+    const adminPassword = process.env.adminPassword;
+    if (!adminEmail || !adminPassword) return;
 
     // If a user with this email already exists, skip
     const existing = await User.findOne({ email: adminEmail.toLowerCase().trim() }).select('_id role email');
@@ -56,12 +57,11 @@ async function ensureFirstAdmin() {
 
 // Export the app object for testing
 if (require.main === module) {
-    connectDB();
-    ensureFirstAdmin();
-    // If the file is run directly, start the server
+  connectDB().then(async () => {
+    await ensureFirstAdmin();
     const PORT = process.env.PORT || 5001;
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-  }
+  });
+}
 
-
-module.exports = app
+module.exports = app;
